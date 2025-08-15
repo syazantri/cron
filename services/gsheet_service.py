@@ -1,5 +1,7 @@
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
+import os, json
+from google.oauth2 import service_account
 
 SHEETS_CONFIG = {
     "CONCO_DELCO": {
@@ -142,12 +144,21 @@ def get_sheet_data(sheet_key):
     if not config:
         return []
 
-    scope = ['https://spreadsheets.google.com/feeds', 'https://www.googleapis.com/auth/drive']
-    creds = ServiceAccountCredentials.from_json_keyfile_name('service-account.json', scope)
+    scopes = [
+        "https://www.googleapis.com/auth/spreadsheets.readonly",
+        "https://www.googleapis.com/auth/drive.readonly",
+    ]
+
+    sa_json = os.environ["GOOGLE_APPLICATION_CREDENTIALS_JSON"]
+    creds_info = json.loads(sa_json)
+    creds = ServiceAccountCredentials.from_json_keyfile_dict(creds_info, scopes=scopes)
+
     client = gspread.authorize(creds)
+
     sheet = client.open_by_key(config["spreadsheet_id"])
-    worksheet = sheet.worksheet(config["range"].split('!')[0])
-    data = worksheet.get(config["range"].split('!')[1])
+    worksheet_title, cell_range = config["range"].split("!")
+    worksheet = sheet.worksheet(worksheet_title)
+    data = worksheet.get(cell_range)
 
     if sheet_key == "CONCO_DELCO":
         return transform_conco_delco(data)
