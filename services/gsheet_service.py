@@ -8,24 +8,24 @@ SHEETS_CONFIG = {
         "spreadsheet_id": "1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU",
         "range": "1. Conco Delco DE!A2:K",
     },
-    
     "CREDIT_APPROVAL": {
-    "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
-    "range": '3. Credit Approval!A2:P', 
-  },
-  "KONTRAK_AM": {
-    "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
-    "range": '4. Kontrak AM!A2:O',
-  },
-  "KONTRAK_DE": {
-    "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
-    "range": '2. Kontrak DE!A2:O',
-  },
-  "MAPPING_PIC": {
-    "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
-    "range": '5. Mapping PIC!A2:F',
-  },
+        "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
+        "range": '3. Credit Approval!A2:P',
+    },
+    "KONTRAK_AM": {
+        "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
+        "range": '4. Kontrak AM!A2:O',
+    },
+    "KONTRAK_DE": {
+        "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
+        "range": '2. Kontrak DE!A2:O',
+    },
+    "MAPPING_PIC": {
+        "spreadsheet_id": '1QZkbQXbC9S8cEKFSR9tm2C8E1K4NLDeUvCjwtFBbdQU',
+        "range": '5. Mapping PIC!A2:F',
+    },
 }
+
 
 def transform_conco_delco(values):
     result = []
@@ -46,6 +46,7 @@ def transform_conco_delco(values):
             "notes": row[9],
         })
     return result
+
 
 def transform_kontrak_am(values):
     result = []
@@ -72,6 +73,7 @@ def transform_kontrak_am(values):
         })
     return result
 
+
 def transform_kontrak_de(values):
     result = []
     for idx, row in enumerate(values):
@@ -96,6 +98,7 @@ def transform_kontrak_de(values):
             "pejabatOtorisasi": row[14],
         })
     return result
+
 
 def transform_credit_approval(values):
     result = []
@@ -123,52 +126,5 @@ def transform_credit_approval(values):
         })
     return result
 
-def transform_mapping_pic(values):
-    result = []
-    for idx, row in enumerate(values):
-        if len(row) < 6:
-            continue
-        result.append({
-            "id": idx + 1,
-            "SP": row[0],
-            "nama": row[1],
-            "teamContract": row[2],
-            "keyAccount": row[3],
-            "teamInvoiceDanSettlement": row[4],
-            "top": row[5],
-        })
-    return result
 
-def get_sheet_data(sheet_key):
-    config = SHEETS_CONFIG.get(sheet_key)
-    if not config:
-        return []
-
-    scopes = [
-        "https://www.googleapis.com/auth/spreadsheets.readonly",
-        "https://www.googleapis.com/auth/drive.readonly",
-    ]
-
-    sa_json = os.environ["GOOGLE_APPLICATION_CREDENTIALS_JSON"]
-    creds_info = json.loads(sa_json)
-    creds = ServiceAccountCredentials.from_json_keyfile_dict(creds_info, scopes=scopes)
-
-    client = gspread.authorize(creds)
-
-    sheet = client.open_by_key(config["spreadsheet_id"])
-    worksheet_title, cell_range = config["range"].split("!")
-    worksheet = sheet.worksheet(worksheet_title)
-    data = worksheet.get(cell_range)
-
-    if sheet_key == "CONCO_DELCO":
-        return transform_conco_delco(data)
-    elif sheet_key == "KONTRAK_AM":
-        return transform_kontrak_am(data)
-    elif sheet_key == "KONTRAK_DE":
-        return transform_kontrak_de(data)
-    elif sheet_key == "CREDIT_APPROVAL":
-        return transform_credit_approval(data)
-    elif sheet_key == "MAPPING_PIC":
-        return transform_mapping_pic(data)
-    else:
-        return data
+def transform_mapping_
